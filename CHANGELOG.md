@@ -1,3 +1,5 @@
+English | [Français](CHANGELOG.fr.md)
+
 # Changelog
 
 ## 25alpha.1 — 2026-12-05
