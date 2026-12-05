@@ -1,3 +1,5 @@
+English | [Français](README.fr.md)
+
 # MineOS Node — Debian 13
 
 Experimental modernization of [hexparrot/mineos-node](https://github.com/hexparrot/mineos-node), based on upstream commit `b6e0d1e3008232f23eb3f0cc9da5900c7ee6438a`.
@@ -46,3 +48,5 @@ See [Migration and recovery](Docs/MIGRATION.md) for rollback and private archive
 ## License
 
 GPL v3; see [LICENSE](LICENSE) and [third-party notices](THIRD-PARTY-NOTICES.md).
+
+[Project handover](Docs/en/PROJECT-STATE.md) · [Roadmap](Docs/en/ROADMAP.md)
