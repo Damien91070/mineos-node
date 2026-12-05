@@ -1,0 +1,11 @@
+*.bak
+*.log
+.env*
+*.pem
+*.key
+*.tar.gz
+node_modules/
+__pycache__/
+checkpoints/
+reports/
+minecraft/

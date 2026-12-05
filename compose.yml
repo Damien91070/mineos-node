@@ -1,0 +1,34 @@
+services:
+  mineos:
+    image: ghcr.io/damien91070/mineos-node:25alpha.1
+    container_name: mineos-node
+    hostname: mineos
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+      - "2222:22"
+      - "25565:25565"
+      - "25566:25566"
+      - "25567:25567"
+      - "25568:25568"
+      - "8100:8100"
+    environment:
+      TZ: "Europe/Paris"
+      LANG: "fr_FR.UTF-8"
+      USER_NAME: "pi"
+      GROUP_NAME: "pi"
+      USER_UID: "1000"
+      USER_GID: "1000"
+      USER_PASSWORD: "CHANGE_ME_USER"
+      ROOT_PASSWORD: "CHANGE_ME_ROOT"
+      ENABLE_SSH: "true"
+      SSH_ROOT_LOGIN: "no"
+      SSH_PASSWORD_AUTH: "yes"
+      JAVA_VERSION: "25"
+      ARCHIVE_THREADS: "4"
+      BUILD_TIMEOUT: "1800"
+      BUILD_ALLOW_LEGACY_UNVERIFIED: "false"
+    volumes:
+      - /path/to/minecraft:/var/games/minecraft:rw
+      - /etc/localtime:/etc/localtime:ro
+    stop_grace_period: 120s

@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!legacy/
+!legacy/mineos-custom.patch
+!legacy/package.json
+!legacy/package-lock.json
+!modules/
+!modules/*.js
+!profiles/
+!profiles/*.js
+!patches/
+!patches/tail-2.2.6.patch
+!scripts/
+!scripts/patch-archive.py
+!scripts/patch-tail.py

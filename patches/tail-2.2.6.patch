@@ -1,0 +1,79 @@
+--- a/node_modules/tail/lib/tail.js
++++ b/node_modules/tail/lib/tail.js
+@@ -212,7 +212,21 @@
+                 let stream = fs.createReadStream(this.filename, { start: block.start, end: block.end - 1, encoding: this.encoding });
+                 stream.on('error', (error) => {
+                     this.logger.error(`Tail error: ${error}`);
++
++                    // Remove the failed block to avoid blocking the queue.
++                    if (this.queue[0] === block) {
++                        this.queue.shift();
++                    }
++
++                    // Prevent incomplete lines from contaminating new data.
++                    this.buffer = "";
++
+                     this.emit('error', error);
++
++                    // Resume pending reads if the watcher is still active.
++                    if (this.isWatching && this.queue.length > 0) {
++                        this.internalDispatcher.emit('next');
++                    }
+                 });
+                 stream.on('end', () => {
+                     let _ = this.queue.shift();
+@@ -268,7 +282,10 @@
+             this.watcher = fs.watch(this.filename, this.fsWatchOptions, (e, filename) => { this.watchEvent(e, filename); });
+         } else {
+             this.logger.info(`watch strategy: watchFile`);
+-            fs.watchFile(this.filename, this.fsWatchOptions, (curr, prev) => { this.watchFileEvent(curr, prev) });
++            this.watchFileListener = (curr, prev) => {
++                this.watchFileEvent(curr, prev);
++            };
++            fs.watchFile(this.filename, this.fsWatchOptions, this.watchFileListener);
+         }
+     }
+ 
+@@ -316,10 +333,26 @@
+     }
+ 
+     watchFileEvent(curr, prev) {
+-        if (curr.size > prev.size) {
+-            this.currentCursorPos = curr.size;    //Update this.currentCursorPos so that a consumer can determine if entire file has been handled
+-            this.queue.push({ start: prev.size, end: curr.size });
+-            if (this.queue.length == 1) {
++        // Ignore temporarily missing files.
++        if (curr.nlink === 0) return;
++
++        const rotated =
++            curr.ino !== prev.ino ||
++            curr.dev !== prev.dev ||
++            curr.size < prev.size;
++
++        if (rotated) {
++            this.currentCursorPos = 0;
++            this.buffer = "";
++        }
++
++        const start = this.currentCursorPos;
++
++        if (curr.size > start) {
++            this.currentCursorPos = curr.size;
++            this.queue.push({ start: start, end: curr.size });
++
++            if (this.queue.length === 1) {
+                 this.internalDispatcher.emit("next");
+             }
+         }
+@@ -329,7 +362,10 @@
+         if (this.watcher) {
+             this.watcher.close();
+         } else {
+-            fs.unwatchFile(this.filename);
++            if (this.watchFileListener) {
++                fs.unwatchFile(this.filename, this.watchFileListener);
++                this.watchFileListener = undefined;
++            }
+         }
+         if (this.rewatchId) {
+             clearTimeout(this.rewatchId);
